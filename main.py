@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from enum import Enum
 
 app = FastAPI()
@@ -31,6 +31,19 @@ class ProductAnalysis(BaseModel):
     potential_irritants: list[str]
     category: str
     description: str
+
+class IngredientListRequest(BaseModel):
+    ingredients: str = Field(min_length=1)
+
+class AnalyzedIngredient(BaseModel):
+    position: int
+    name: str
+    details: Ingredient
+
+class ListAnalysis(BaseModel):
+    ingredients: list[AnalyzedIngredient]
+    unknown_ingredients: list[str]
+    potential_irritants: list[str]
 
 INGREDIENT_DB = {
     "Centella Asiatica Extract": Ingredient(
@@ -85,6 +98,17 @@ PRODUCT_LOOKUP = {
     normalize(name): (name, data) for name, data in PRODUCT_DB.items()
 }
 
+def parse_ingredient_list(text: str) -> list[str]:
+    seen = set()
+    names = []
+    for part in text.replace("\n", ",").replace(";", ",").split(","):
+        name = " ".join(part.split())
+        key = normalize(name)
+        if name and key not in seen:
+            seen.add(key)
+            names.append(name)
+    return names
+
 @app.get("/")
 def home():
     return {
@@ -126,4 +150,36 @@ def analyze(product: Product):
         "potential_irritants": potential_irritants,
         "category": product_data.category,
         "description": product_data.description
+    }
+
+@app.post("/analyze-list", response_model=ListAnalysis)
+def analyze_list(request: IngredientListRequest):
+    names = parse_ingredient_list(request.ingredients)
+
+    if not names:
+        raise HTTPException(status_code=422, detail="No ingredients found in the list")
+
+    analyzed = []
+    unknown_ingredients = []
+
+    for position, raw_name in enumerate(names, start=1):
+        entry = INGREDIENT_LOOKUP.get(normalize(raw_name))
+
+        if entry is None:
+            unknown_ingredients.append(raw_name)
+        else:
+            display_name, data = entry
+            analyzed.append(
+                AnalyzedIngredient(position=position, name=display_name, details=data)
+            )
+
+    potential_irritants = [
+        item.name for item in analyzed
+        if item.details.irritant_risk != IrritantRisk.low
+    ]
+
+    return {
+        "ingredients": analyzed,
+        "unknown_ingredients": unknown_ingredients,
+        "potential_irritants": potential_irritants,
     }

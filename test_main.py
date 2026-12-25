@@ -65,3 +65,49 @@ def test_analyze_reports_unknown_ingredients(monkeypatch):
     data = response.json()
     assert data["unknown_ingredients"] == ["Mystery Ingredient"]
     assert list(data["ingredients"]) == ["Glycerin"]
+
+def test_analyze_list_basic():
+    response = client.post(
+        "/analyze-list",
+        json={"ingredients": "Glycerin, fragrance, Mystery Thing"},
+    )
+    assert response.status_code == 200
+
+    data = response.json()
+    assert [i["name"] for i in data["ingredients"]] == ["Glycerin", "Fragrance"]
+    assert data["unknown_ingredients"] == ["Mystery Thing"]
+    assert data["potential_irritants"] == ["Fragrance"]
+
+
+def test_analyze_list_preserves_order_and_positions():
+    response = client.post(
+        "/analyze-list",
+        json={"ingredients": "Fragrance, Mystery Thing, Glycerin"},
+    )
+    items = response.json()["ingredients"]
+    assert [(i["position"], i["name"]) for i in items] == [
+        (1, "Fragrance"),
+        (3, "Glycerin"),
+    ]
+
+
+def test_analyze_list_removes_duplicates():
+    response = client.post(
+        "/analyze-list",
+        json={"ingredients": "Glycerin, glycerin,  GLYCERIN"},
+    )
+    assert len(response.json()["ingredients"]) == 1
+
+
+def test_analyze_list_handles_newlines_and_blanks():
+    response = client.post(
+        "/analyze-list",
+        json={"ingredients": "Glycerin,\n, Fragrance,,"},
+    )
+    names = [i["name"] for i in response.json()["ingredients"]]
+    assert names == ["Glycerin", "Fragrance"]
+
+
+def test_analyze_list_empty_returns_422():
+    assert client.post("/analyze-list", json={"ingredients": "   , ,"}).status_code == 422
+    assert client.post("/analyze-list", json={"ingredients": ""}).status_code == 422
