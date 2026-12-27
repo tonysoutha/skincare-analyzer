@@ -72,6 +72,85 @@ INGREDIENT_DB = {
         category="fragrance",
         irritant_risk=IrritantRisk.moderate,
         irritant_notes="A common trigger for contact sensitivity; reactions vary by person."
+    ),
+    "Water": Ingredient(
+        ingredient_functions=["solvent"],
+        potential_benefits=["base for the formula"],
+        category="solvent"
+    ),
+    "Niacinamide": Ingredient(
+        ingredient_functions=["skin conditioning agent"],
+        potential_benefits=["supports the skin barrier", "may improve the look of uneven tone"],
+        category="vitamin derivative",
+        irritant_notes="Generally well tolerated, though some people notice flushing or irritation at higher concentrations."
+    ),
+    "Sodium Hyaluronate": Ingredient(
+        ingredient_functions=["humectant"],
+        potential_benefits=["hydration"],
+        category="humectant"
+    ),
+    "Panthenol": Ingredient(
+        ingredient_functions=["humectant", "skin conditioning agent"],
+        potential_benefits=["hydration", "soothing"],
+        category="humectant"
+    ),
+    "Squalane": Ingredient(
+        ingredient_functions=["emollient"],
+        potential_benefits=["softening", "helps reduce moisture loss"],
+        category="emollient"
+    ),
+    "Tocopherol": Ingredient(
+        ingredient_functions=["antioxidant"],
+        potential_benefits=["helps protect the formula from oxidation"],
+        category="antioxidant"
+    ),
+    "Phenoxyethanol": Ingredient(
+        ingredient_functions=["preservative"],
+        potential_benefits=["keeps the product from spoiling"],
+        category="preservative",
+        irritant_notes="Usually well tolerated at permitted levels; rare sensitivity is possible."
+    ),
+    "Alcohol Denat.": Ingredient(
+        ingredient_functions=["solvent", "astringent"],
+        potential_benefits=["helps products dry quickly"],
+        category="solvent",
+        irritant_risk=IrritantRisk.moderate,
+        irritant_notes="Can be drying or irritating for some people, especially with dry or sensitive skin."
+    ),
+    "Retinol": Ingredient(
+        ingredient_functions=["skin conditioning agent"],
+        potential_benefits=["may improve the look of fine lines and uneven texture"],
+        category="retinoid",
+        irritant_risk=IrritantRisk.moderate,
+        irritant_notes="Dryness, redness, and peeling are common when starting; many people build up use gradually."
+    ),
+    "Salicylic Acid": Ingredient(
+        ingredient_functions=["exfoliant", "keratolytic"],
+        potential_benefits=["helps unclog pores", "may reduce the look of blemishes"],
+        category="exfoliant (BHA)",
+        irritant_risk=IrritantRisk.moderate,
+        irritant_notes="Can cause dryness or stinging, particularly with frequent use."
+    ),
+    "Glycolic Acid": Ingredient(
+        ingredient_functions=["exfoliant"],
+        potential_benefits=["may improve the look of rough texture and dullness"],
+        category="exfoliant (AHA)",
+        irritant_risk=IrritantRisk.moderate,
+        irritant_notes="Can irritate and may increase sun sensitivity; sunscreen is commonly recommended."
+    ),
+    "Limonene": Ingredient(
+        ingredient_functions=["fragrance component"],
+        potential_benefits=[],
+        category="fragrance allergen",
+        irritant_risk=IrritantRisk.moderate,
+        irritant_notes="A listed fragrance allergen that can trigger contact sensitivity in some people."
+    ),
+    "Linalool": Ingredient(
+        ingredient_functions=["fragrance component"],
+        potential_benefits=[],
+        category="fragrance allergen",
+        irritant_risk=IrritantRisk.moderate,
+        irritant_notes="A listed fragrance allergen that can trigger contact sensitivity in some people."
     )
 }
 
