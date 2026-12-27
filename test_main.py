@@ -111,3 +111,27 @@ def test_analyze_list_handles_newlines_and_blanks():
 def test_analyze_list_empty_returns_422():
     assert client.post("/analyze-list", json={"ingredients": "   , ,"}).status_code == 422
     assert client.post("/analyze-list", json={"ingredients": ""}).status_code == 422
+
+def test_analyze_list_resolves_synonyms():
+    response = client.post(
+        "/analyze-list",
+        json={"ingredients": "Aqua, Parfum, Denatured Alcohol"},
+    )
+    data = response.json()
+    assert [i["name"] for i in data["ingredients"]] == [
+        "Water",
+        "Fragrance",
+        "Alcohol Denat.",
+    ]
+    assert data["unknown_ingredients"] == []
+    assert data["potential_irritants"] == ["Fragrance", "Alcohol Denat."]
+
+
+def test_analyze_list_dedupes_synonyms():
+    response = client.post(
+        "/analyze-list",
+        json={"ingredients": "Water, Aqua, Eau"},
+    )
+    items = response.json()["ingredients"]
+    assert len(items) == 1
+    assert items[0]["name"] == "Water"

@@ -173,6 +173,19 @@ INGREDIENT_LOOKUP = {
     normalize(name): (name, data) for name, data in INGREDIENT_DB.items()
 }
 
+INGREDIENT_ALIASES = {
+    "Aqua": "Water",
+    "Eau": "Water",
+    "Parfum": "Fragrance",
+    "Denatured Alcohol": "Alcohol Denat.",
+    "Alcohol Denat": "Alcohol Denat.",
+    "Vitamin E": "Tocopherol",
+    "Provitamin B5": "Panthenol",
+}
+
+for alias, canonical in INGREDIENT_ALIASES.items():
+    INGREDIENT_LOOKUP[normalize(alias)] = INGREDIENT_LOOKUP[normalize(canonical)]
+
 PRODUCT_LOOKUP = {
     normalize(name): (name, data) for name, data in PRODUCT_DB.items()
 }
@@ -240,6 +253,7 @@ def analyze_list(request: IngredientListRequest):
 
     analyzed = []
     unknown_ingredients = []
+    seen_names = set()
 
     for position, raw_name in enumerate(names, start=1):
         entry = INGREDIENT_LOOKUP.get(normalize(raw_name))
@@ -248,6 +262,9 @@ def analyze_list(request: IngredientListRequest):
             unknown_ingredients.append(raw_name)
         else:
             display_name, data = entry
+            if display_name in seen_names:
+                continue
+            seen_names.add(display_name)
             analyzed.append(
                 AnalyzedIngredient(position=position, name=display_name, details=data)
             )
